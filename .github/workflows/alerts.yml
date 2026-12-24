@@ -1,0 +1,70 @@
+name: Agente de alertas
+
+# Cada 30 minutos, de lunes a viernes (hora UTC). Los minutos raros evitan las horas punta de GitHub.
+on:
+  schedule:
+    - cron: "11,41 7-21 * * 1-5"
+    - cron: "11 1,4 * * 1-5"      # de madrugada, por las criptos
+    - cron: "11 */3 * * 0,6"      # fines de semana, solo criptos
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Simular órdenes (no enviar nada a Trading 212)"
+        type: boolean
+        default: false
+      test_notify:
+        description: "Solo enviar una notificación de prueba"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # para guardar state/ (memoria de alertas y registro)
+
+concurrency:
+  group: trading-alerts
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: ${{ !github.event.repository.is_template }}   # solo en las copias, no en el molde
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      T212_API_KEY: ${{ secrets.T212_API_KEY }}
+      T212_API_SECRET: ${{ secrets.T212_API_SECRET }}
+      T212_ENV: ${{ vars.T212_ENV }}
+      T212_DEMO_API_KEY: ${{ secrets.T212_DEMO_API_KEY }}
+      T212_DEMO_API_SECRET: ${{ secrets.T212_DEMO_API_SECRET }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Notificación de prueba
+        if: ${{ inputs.test_notify }}
+        run: python -m agent.main --test-notify
+
+      - name: Ciclo del agente
+        if: ${{ !inputs.test_notify }}
+        run: python -m agent.main ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Guardar estado
+        if: ${{ always() && !inputs.test_notify }}
+        run: |
+          git config user.name "trading-alerts-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add state/
+          git diff --cached --quiet || git commit -q -m "estado $(date -u +%FT%RZ) [skip ci]"
+          git pull -q --rebase && git push -q

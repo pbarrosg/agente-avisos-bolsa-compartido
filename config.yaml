@@ -1,0 +1,694 @@
+# =====================================================================
+#  Configuración del agente de alertas. Edita este archivo para afinar
+#  valores y umbrales; el siguiente ciclo ya usará los nuevos valores.
+#
+#  Watchlist y umbrales elegidos con un análisis histórico de 10 años.
+#  Umbrales escalados a la volatilidad de cada valor:
+#    drop_from_high  ~0,6 x volatilidad anual (aviso de COMPRA)
+#    rsi_below       30 (25 en valores muy volátiles)
+#    stop_loss       ~1,5 desviaciones mensuales bajo tu precio medio
+#    take_profit     ~3 desviaciones mensuales sobre tu precio medio
+#  stop_loss / take_profit solo actúan sobre posiciones que tengas en
+#  Trading 212 (requiere la clave de la API).
+# =====================================================================
+
+# Tras el primer aviso de una regla que sigue cumpliéndose, horas hasta
+# repetirlo (0 = no repetir). Cada regla puede tener su propio remind_hours.
+remind_hours: 24
+
+# Reglas que se aplican a TODOS los valores (además de las suyas).
+default_rules: []
+
+# symbol: ticker de Yahoo Finance.  name / search: nombre y texto para buscarlo
+# en la app de Trading 212.  news_query: búsqueda de noticias (por defecto, el nombre).
+# t212: ticker interno de Trading 212 (para
+# posiciones y órdenes; en valores europeos búscalo con
+#   python -m agent.find_ticker NOMBRE
+# y añádelo). Reglas disponibles: ver README.md.
+watchlist:
+  # ---------------- ETFs (UCITS, se pueden comprar en Trading 212 desde España) ----------------
+  - symbol: EUNL.DE   # ETF MSCI World (iShares) — vol. 15 %
+    t212: EUNLd_EQ
+    isin: IE00B4L5Y983
+    name: "iShares Core MSCI World (Acc)"
+    search: "EUNL"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "MSCI World bolsa"
+    rules:
+      - {type: drop_from_high, value: 10, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 7, execute: true}
+      - {type: take_profit, value: 13, execute: true}
+  - symbol: SXR8.DE   # ETF S&P 500 (iShares) — vol. 16 %
+    t212: SXR8d_EQ
+    isin: IE00B5BMR087
+    name: "iShares Core S&P 500 (Acc)"
+    search: "SXR8"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "S&P 500"
+    rules:
+      - {type: drop_from_high, value: 10, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 7, execute: true}
+      - {type: take_profit, value: 14, execute: true}
+  - symbol: EXS1.DE   # ETF DAX (iShares) — vol. 18 %
+    t212: EXS1d_EQ
+    isin: DE0005933931
+    name: "iShares Core DAX DE (Acc)"
+    search: "EXS1"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "DAX bolsa"
+    rules:
+      - {type: drop_from_high, value: 10, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 8, execute: true}
+      - {type: take_profit, value: 16, execute: true}
+  - symbol: SXRV.DE   # ETF Nasdaq 100 (iShares) — vol. 20 %
+    t212: SXRVd_EQ
+    isin: IE00B53SZB19
+    name: "iShares NASDAQ 100 (Acc)"
+    search: "SXRV"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "Nasdaq 100"
+    rules:
+      - {type: drop_from_high, value: 10, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 9, execute: true}
+      - {type: take_profit, value: 18, execute: true}
+  - symbol: VWCE.DE   # ETF FTSE All-World (Vanguard) — vol. 16 %
+    t212: VWCEd_EQ
+    isin: IE00BK5BQT80
+    name: "Vanguard FTSE All-World (Acc)"
+    search: "VWCE"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "bolsas mundiales"
+    rules:
+      - {type: drop_from_high, value: 10, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 7, execute: true}
+      - {type: take_profit, value: 14, execute: true}
+
+  # ---------------- España (IBEX 35) ----------------
+  - symbol: ANA.MC   # Acciona — vol. 30 %
+    t212: ANAe_EQ
+    isin: ES0125220311
+    name: "Acciona"
+    search: "ANA"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 30, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 26, execute: true}
+  - symbol: SCYR.MC   # Sacyr — vol. 31 %
+    t212: SCYRe_EQ
+    isin: ES0182870214
+    name: "Sacyr"
+    search: "SCYR"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 27, execute: true}
+  - symbol: IDR.MC   # Indra — vol. 35 %
+    t212: IDRe_EQ
+    isin: ES0118594417
+    name: "Indra Sistemas"
+    search: "IDR"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "Indra"
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 15, execute: true}
+      - {type: take_profit, value: 30, execute: true}
+  - symbol: CABK.MC   # CaixaBank — vol. 32 %
+    t212: CABKe_EQ
+    isin: ES0140609019
+    name: "CaixaBank"
+    search: "CABK"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 14, execute: true}
+      - {type: take_profit, value: 28, execute: true}
+  - symbol: BKT.MC   # Bankinter — vol. 30 %
+    t212: BKTe_EQ
+    isin: ES0113679I37
+    name: "Bankinter"
+    search: "BKT"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 26, execute: true}
+  - symbol: IBE.MC   # Iberdrola — vol. 20 %
+    t212: IBEe_EQ
+    isin: ES0144580Y14
+    name: "Iberdrola"
+    search: "IBE"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 10, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 8, execute: true}
+      - {type: take_profit, value: 17, execute: true}
+  - symbol: VIS.MC   # Viscofan — vol. 22 %
+    t212: VISe_EQ
+    isin: ES0184262212
+    name: "Viscofan"
+    search: "VIS"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 9, execute: true}
+      - {type: take_profit, value: 19, execute: true}
+  - symbol: AMS.MC   # Amadeus — vol. 30 %
+    t212: AMSe_EQ
+    isin: ES0109067019
+    name: "Amadeus IT"
+    search: "AMS"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "Amadeus IT"
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 26, execute: true}
+  - symbol: FER.MC   # Ferrovial — vol. 24 %
+    t212: FERe_EQ
+    isin: NL0015001FS8
+    name: "Ferrovial"
+    search: "FER"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 10, execute: true}
+      - {type: take_profit, value: 20, execute: true}
+  - symbol: ACX.MC   # Acerinox — vol. 30 %
+    t212: ACXe_EQ
+    isin: ES0132105018
+    name: "Acerinox"
+    search: "ACX"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 26, execute: true}
+  - symbol: UNI.MC   # Unicaja — vol. 34 %
+    t212: UNIe_EQ
+    isin: ES0180907000
+    name: "Unicaja Banco"
+    search: "UNI"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "Unicaja"
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 15, execute: true}
+      - {type: take_profit, value: 30, execute: true}
+  - symbol: AENA.MC   # Aena — vol. 26 %
+    t212: AENAe_EQ
+    isin: ES0105046017
+    name: "Aena SME"
+    search: "AENA"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "Aena"
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 11, execute: true}
+      - {type: take_profit, value: 23, execute: true}
+
+  # ---------------- Europa ----------------
+  - symbol: ASML.AS   # ASML — vol. 36 %
+    t212: ASMLa_EQ
+    isin: NL0010273215
+    name: "ASML"
+    search: "ASML"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 30, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 25}
+      - {type: stop_loss, value: 15, execute: true}
+      - {type: take_profit, value: 31, execute: true}
+  - symbol: NVO   # Novo Nordisk (ADR en USD) — vol. 32 %
+    t212: NVO_US_EQ
+    isin: US6701002056
+    name: "Novo Nordisk"
+    search: "NVO"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 30, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 14, execute: true}
+      - {type: take_profit, value: 28, execute: true}
+  - symbol: AZN.L   # AstraZeneca (peniques) — vol. 25 %
+    t212: AZNl_EQ
+    isin: GB0009895292
+    name: "AstraZeneca"
+    search: "AZN"   # búscalo así en Trading 212
+    currency: GBX
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 11, execute: true}
+      - {type: take_profit, value: 22, execute: true}
+  - symbol: ENEL.MI   # Enel — vol. 22 %
+    t212: ENL1d_EQ
+    isin: IT0003128367
+    name: "Enel"
+    search: "ENL"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 10, execute: true}
+      - {type: take_profit, value: 19, execute: true}
+  - symbol: TTE.PA   # TotalEnergies — vol. 26 %
+    t212: FPp_EQ
+    isin: FR0000120271
+    name: "TotalEnergies"
+    search: "TTE"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 11, execute: true}
+      - {type: take_profit, value: 23, execute: true}
+  - symbol: SIE.DE   # Siemens — vol. 28 %
+    t212: SIEd_EQ
+    isin: DE0007236101
+    name: "Siemens"
+    search: "SIE"   # búscalo así en Trading 212
+    currency: EUR
+    news_query: "Siemens AG"
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 12, execute: true}
+      - {type: take_profit, value: 25, execute: true}
+  - symbol: BN.PA   # Danone — vol. 19 %
+    t212: BNp_EQ
+    isin: FR0000120644
+    name: "Danone"
+    search: "BN"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 10, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 8, execute: true}
+      - {type: take_profit, value: 17, execute: true}
+
+  # ---------------- EE. UU. ----------------
+  - symbol: META   # Meta — vol. 40 %
+    t212: FB_US_EQ
+    isin: US30303M1027
+    name: "Meta Platforms"
+    search: "META"   # búscalo así en Trading 212
+    currency: USD
+    news_query: "Meta Platforms"
+    rules:
+      - {type: drop_from_high, value: 25, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 25}
+      - {type: stop_loss, value: 17, execute: true}
+      - {type: take_profit, value: 34, execute: true}
+  - symbol: AMZN   # Amazon — vol. 33 %
+    t212: AMZN_US_EQ
+    isin: US0231351067
+    name: "Amazon"
+    search: "AMZN"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 14, execute: true}
+      - {type: take_profit, value: 29, execute: true}
+  - symbol: AVGO   # Broadcom — vol. 41 %
+    t212: AVGO_US_EQ
+    isin: US11135F1012
+    name: "Broadcom"
+    search: "AVGO"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 30, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 25}
+      - {type: stop_loss, value: 18, execute: true}
+      - {type: take_profit, value: 35, execute: true}
+  - symbol: LLY   # Eli Lilly — vol. 30 %
+    t212: LLY_US_EQ
+    isin: US5324571083
+    name: "Eli Lilly & Co"
+    search: "LLY"   # búscalo así en Trading 212
+    currency: USD
+    news_query: "Eli Lilly"
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 26, execute: true}
+  - symbol: VZ   # Verizon — vol. 21 %
+    t212: VZ_US_EQ
+    isin: US92343V1044
+    name: "Verizon Communications"
+    search: "VZ"   # búscalo así en Trading 212
+    currency: USD
+    news_query: "Verizon"
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 9, execute: true}
+      - {type: take_profit, value: 18, execute: true}
+  - symbol: V   # Visa — vol. 25 %
+    t212: V_US_EQ
+    isin: US92826C8394
+    name: "Visa"
+    search: "V"   # búscalo así en Trading 212
+    currency: USD
+    news_query: "Visa Inc acciones"
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 11, execute: true}
+      - {type: take_profit, value: 21, execute: true}
+  - symbol: GOOGL   # Alphabet — vol. 30 %
+    t212: GOOGL_US_EQ
+    isin: US02079K3059
+    name: "Alphabet (Class A)"
+    search: "GOOGL"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 30, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 26, execute: true}
+  - symbol: CVX   # Chevron — vol. 29 %
+    t212: CVX_US_EQ
+    isin: US1667641005
+    name: "Chevron"
+    search: "CVX"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 25, execute: true}
+  - symbol: UNH   # UnitedHealth — vol. 31 %
+    t212: UNH_US_EQ
+    isin: US91324P1021
+    name: "UnitedHealth"
+    search: "UNH"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 27, execute: true}
+  - symbol: ABBV   # AbbVie — vol. 26 %
+    t212: ABBV_US_EQ
+    isin: US00287Y1091
+    name: "AbbVie"
+    search: "ABBV"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 11, execute: true}
+      - {type: take_profit, value: 22, execute: true}
+  - symbol: MRK   # Merck — vol. 24 %
+    t212: MRK_US_EQ
+    isin: US58933Y1055
+    name: "Merck & Co"
+    search: "MRK"   # búscalo así en Trading 212
+    currency: USD
+    news_query: "Merck MSD farmacéutica"
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 10, execute: true}
+      - {type: take_profit, value: 20, execute: true}
+  - symbol: MSFT   # Microsoft — vol. 28 %
+    t212: MSFT_US_EQ
+    isin: US5949181045
+    name: "Microsoft"
+    search: "MSFT"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 12, execute: true}
+      - {type: take_profit, value: 24, execute: true}
+  - symbol: O   # Realty Income — vol. 25 %
+    t212: O_US_EQ
+    isin: US7561091049
+    name: "Realty Income"
+    search: "O"   # búscalo así en Trading 212
+    currency: USD
+    news_query: "Realty Income"
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 11, execute: true}
+      - {type: take_profit, value: 22, execute: true}
+  - symbol: AAPL   # Apple — vol. 29 %
+    t212: AAPL_US_EQ
+    isin: US0378331005
+    name: "Apple"
+    search: "AAPL"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 13, execute: true}
+      - {type: take_profit, value: 25, execute: true}
+  - symbol: COST   # Costco — vol. 22 %
+    t212: COST_US_EQ
+    isin: US22160K1051
+    name: "Costco Wholesale"
+    search: "COST"   # búscalo así en Trading 212
+    currency: USD
+    news_query: "Costco"
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 10, execute: true}
+      - {type: take_profit, value: 19, execute: true}
+  - symbol: MA   # Mastercard — vol. 27 %
+    t212: MA_US_EQ
+    isin: US57636Q1040
+    name: "Mastercard"
+    search: "MA"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 12, execute: true}
+      - {type: take_profit, value: 23, execute: true}
+  - symbol: PFE   # Pfizer — vol. 24 %
+    t212: PFE_US_EQ
+    isin: US7170811035
+    name: "Pfizer"
+    search: "PFE"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 10, execute: true}
+      - {type: take_profit, value: 21, execute: true}
+  - symbol: PEP   # PepsiCo — vol. 20 %
+    t212: PEP_US_EQ
+    isin: US7134481081
+    name: "PepsiCo"
+    search: "PEP"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 10, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 9, execute: true}
+      - {type: take_profit, value: 17, execute: true}
+  - symbol: WMT   # Walmart — vol. 22 %
+    t212: WMT_US_EQ
+    isin: US9311421039
+    name: "Walmart"
+    search: "WMT"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 10, execute: true}
+      - {type: take_profit, value: 19, execute: true}
+  - symbol: CAT   # Caterpillar — vol. 32 %
+    t212: CAT_US_EQ
+    isin: US1491231015
+    name: "Caterpillar"
+    search: "CAT"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 30, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 14, execute: true}
+      - {type: take_profit, value: 28, execute: true}
+  - symbol: NKE   # Nike — vol. 33 %
+    t212: NKE_US_EQ
+    isin: US6541061031
+    name: "Nike"
+    search: "NKE"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 30, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 14, execute: true}
+      - {type: take_profit, value: 29, execute: true}
+  - symbol: JPM   # JPMorgan — vol. 27 %
+    t212: JPM_US_EQ
+    isin: US46625H1005
+    name: "JPMorgan Chase & Co"
+    search: "JPM"   # búscalo así en Trading 212
+    currency: USD
+    news_query: "JPMorgan"
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 12, execute: true}
+      - {type: take_profit, value: 24, execute: true}
+
+  # ------- Elegidos por ti: SIN ventaja histórica en las alertas de caída -------
+  # Se vigilan igual; trata sus señales de compra con más escepticismo.
+  - symbol: ITX.MC   # Inditex — vol. 26 % — histórico débil
+    t212: ITXe_EQ
+    isin: ES0148396007
+    name: "Inditex (Industria de Diseno Textil)"
+    search: "ITX"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 15, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 11, execute: true}
+      - {type: take_profit, value: 22, execute: true}
+  - symbol: SAN.MC   # Banco Santander — vol. 33 % — histórico débil
+    t212: SANe_EQ
+    isin: ES0113900J37
+    name: "Banco Santander"
+    search: "SAN"   # búscalo así en Trading 212
+    currency: EUR
+    rules:
+      - {type: drop_from_high, value: 20, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 30}
+      - {type: stop_loss, value: 14, execute: true}
+      - {type: take_profit, value: 28, execute: true}
+  - symbol: NVDA   # NVIDIA — vol. 50 % — histórico débil
+    t212: NVDA_US_EQ
+    isin: US67066G1040
+    name: "Nvidia"
+    search: "NVDA"   # búscalo así en Trading 212
+    currency: USD
+    rules:
+      - {type: drop_from_high, value: 30, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 25}
+      - {type: stop_loss, value: 22, execute: true}
+      - {type: take_profit, value: 44, execute: true}
+  # ---------------- CRIPTOMONEDAS (en Coinbase búscalas por sus siglas) ----------------
+  # Son mucho más volátiles que las acciones: los umbrales son más amplios y se vigilan también en fin de semana.
+  # En su histórico, estas señales NO han demostrado ventaja clara. Tómalas con más cautela todavía.
+  - symbol: BTC-EUR
+    name: "Bitcoin"
+    search: "BTC"
+    currency: EUR
+    market: cripto
+    clear_drop: 40
+    clear_rsi: 25
+    clear_window: 365
+    rules:
+      - {type: drop_from_high, value: 40, window: 365, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 25}
+      - {type: stop_loss, value: 25, execute: true}
+      - {type: take_profit, value: 50, execute: true}
+  - symbol: ETH-EUR
+    name: "Ethereum"
+    search: "ETH"
+    currency: EUR
+    market: cripto
+    clear_drop: 40
+    clear_rsi: 25
+    clear_window: 365
+    rules:
+      - {type: drop_from_high, value: 50, window: 365, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 25}
+      - {type: stop_loss, value: 30, execute: true}
+      - {type: take_profit, value: 60, execute: true}
+  - symbol: SOL-EUR
+    name: "Solana"
+    search: "SOL"
+    currency: EUR
+    market: cripto
+    clear_drop: 40
+    clear_rsi: 25
+    clear_window: 365
+    rules:
+      - {type: drop_from_high, value: 60, window: 365, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 25}
+      - {type: stop_loss, value: 35, execute: true}
+      - {type: take_profit, value: 70, execute: true}
+  - symbol: XRP-EUR
+    name: "XRP"
+    search: "XRP"
+    currency: EUR
+    market: cripto
+    clear_drop: 40
+    clear_rsi: 25
+    clear_window: 365
+    rules:
+      - {type: drop_from_high, value: 60, window: 365, remind_hours: 168, execute: true}
+      - {type: rsi_below, value: 25}
+      - {type: stop_loss, value: 35, execute: true}
+      - {type: take_profit, value: 70, execute: true}
+
+# ---------------------------------------------------------------------
+#  TUS COMPRAS REALES (opcional), en Trade Republic, Coinbase o donde sea
+# ---------------------------------------------------------------------
+#  Apúntalas aquí y te avisará de cuándo vender. El agente no toca tu dinero.
+#  Precio medio SIEMPRE en euros. Para activarlo, borra "[]" y quita los "#" de las líneas de ejemplo:
+mis_posiciones: []
+#  - {symbol: MSFT, cantidad: 0.5, precio_medio_eur: 390.20}
+#  - {symbol: BTC-EUR, cantidad: 0.004, precio_medio_eur: 45000}
+
+# Señala las ventas muy claras: límite de pérdidas + noticia mala, u objetivo de ganancias + RSI de 70 o más.
+clear_sell: true
+
+# Titulares recientes en cada alerta (Google Noticias en español + Yahoo Finance).
+news:
+  enabled: true
+  days: 7          # antigüedad máxima
+  per_signal: 1    # titulares por valor
+  max_symbols: 8   # valores con titulares por aviso
+
+# ---------------------------------------------------------------------
+#  Cartera de prueba: dinero ficticio
+# ---------------------------------------------------------------------
+#  mode: paper -> cartera simulada del propio agente. Vale para cualquier bróker y no necesita cuenta.
+#        off   -> solo avisos, sin cartera de prueba
+#        demo  -> cuenta de práctica de Trading 212 (necesita los secretos T212_DEMO_*)
+execution:
+  mode: "paper"
+  confirm_real_money: false   # no lo cambies
+  capital_simulado: 10000     # euros ficticios al empezar
+  default_amount: 200         # importe de cada compra, en la moneda del valor
+  max_order_value: 5000
+  max_orders_per_day: 20      # el primer día compra todo lo que ya había caído
+  quantity_decimals: 6
+  # Comisiones genéricas, orientativas: se cobran en cada compra y en cada venta simuladas.
+  # No son las de ningún bróker concreto; cámbialas por las del tuyo. Pon 0 para quitarlas.
+  comisiones:
+    bolsa:
+      fija: 1                 # euros por operación
+      porcentaje: 0.1         # % del importe (diferencia entre precio de compra y de venta)
+      cambio_divisa: 0.25     # % extra si el valor no cotiza en euros
+    cripto:
+      fija: 0
+      porcentaje: 1           # % del importe
